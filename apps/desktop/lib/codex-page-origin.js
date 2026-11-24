@@ -19,6 +19,7 @@ function isSubagent(source, sessionId) {
 function classifyHeader(record, sessionId) {
   if (record?.type !== 'session_meta' || !record.payload || record.payload.id !== sessionId) return 'unknown';
   const { source, thread_source: threadSource } = record.payload;
+  if (record.payload.attached_thread === true) return 'side';
   // Codex protocol + ext/guardian-reviewer/src/session.rs: structured provenance,
   // never a title, prompt substring, JSON answer, or the presence of a short ID.
   if (threadSource === 'guardian_review' || source?.internal === 'guardian' ||
@@ -38,12 +39,29 @@ function classifyHeader(record, sessionId) {
 
 // A bounded, conservative probe for abandoned initialization files. Never infer
 // emptiness from a title, missing final answer, unsupported content or parse failure.
-async function initializationOnly(stream) {
-  if (stream.snapshot.size > 128 * 1024) return false;
+async function probeInitialization(stream, legacyFork) {
+  if (!legacyFork && stream.snapshot.size > 128 * 1024) return 'user';
   try {
+    let sidePolicy = false;
     for await (const item of stream.rawRecords()) {
-      if (item.end > 128 * 1024 || !item.text?.endsWith('\n')) return false;
+      if (item.end > 128 * 1024 || !item.text?.endsWith('\n')) return 'user';
       const record = JSON.parse(item.text);
+      if (legacyFork) {
+        const message = record?.type === 'response_item' ? record.payload : null;
+        const block = message?.type === 'message' && message.content?.length === 1 && message.content[0];
+        const text = block?.type === 'input_text' && typeof block.text === 'string' ? block.text.trim() : '';
+        if (sidePolicy) {
+          const boundary = 'Side conversation boundary.\n\nEverything before this boundary is inherited history from the parent thread.';
+          if (message?.role === 'user' && text.startsWith(boundary)) return 'side';
+          return 'user';
+        }
+        // Older forks can carry the Codex developer policy immediately before the user-role delimiter.
+        if (message?.role === 'developer' && /^<side_conversation>\s*You are in a side conversation, not the main thread\./.test(text) &&
+            text.endsWith('</side_conversation>')) {
+          sidePolicy = true;
+          continue;
+        }
+      }
       if (record?.type === 'turn_context' && record.payload && typeof record.payload === 'object') continue;
       if (record?.type === 'event_msg' && ['token_count', 'thread_settings_applied'].includes(record.payload?.type)) continue;
       if (record?.type === 'response_item' && record.payload?.type === 'message' && record.payload.role === 'user') {
@@ -51,10 +69,10 @@ async function initializationOnly(stream) {
         if (Array.isArray(content) && content.length && content.every(b => b.type === 'input_text' && typeof b.text === 'string' &&
           /^(?:# AGENTS\.md instructions\b|<environment_context>|<INSTRUCTIONS>|<permissions instructions>|<skills_instructions>)/.test(b.text.trim()))) continue;
       }
-      return false;
+      return 'user';
     }
-    return true; // Verified EOF, no prompt, answer, image, unknown record or unfinished line.
-  } catch { return false; }
+    return sidePolicy ? 'user' : 'empty'; // Verified EOF, no prompt, answer, image, unknown record or unfinished line.
+  } catch { return 'user'; }
 }
 
 async function readOrigin(source, cached) {
@@ -72,7 +90,10 @@ async function readOrigin(source, cached) {
     const text = await stream.readHeader();
     const record = JSON.parse(text);
     let origin = classifyHeader(record, source.sessionId);
-    if (origin === 'user' && await initializationOnly(stream)) origin = 'empty';
+    if (origin === 'user') {
+      const meta = record.payload;
+      origin = await probeInitialization(stream, meta.attached_thread === undefined && hasParent(meta.forked_from_id, source.sessionId));
+    }
     const cwd = record?.type === 'session_meta' && record.payload?.id === source.sessionId &&
       typeof record.payload.cwd === 'string' && record.payload.cwd.startsWith('/') && record.payload.cwd.length <= 4096 &&
       !/[\x00-\x1f\x7f]/.test(record.payload.cwd) ? record.payload.cwd : '';

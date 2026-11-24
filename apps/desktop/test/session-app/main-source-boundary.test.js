@@ -15,14 +15,16 @@ test('production choose, automatic sync and full-text search exclude reviews and
   t.after(() => fsp.rm(root, { recursive: true, force: true }));
   const active = path.join(root, 'sessions/2026/11/04'); await fsp.mkdir(active, { recursive: true });
   const ids = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222',
-    '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444'];
+    '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444',
+    '55555555-5555-4555-8555-555555555555'];
   const files = ids.map(id => path.join(active, `rollout-2026-11-04T00-00-00-${id}.jsonl`));
-  const body = (id, source) => JSON.stringify({ type: 'session_meta', payload: { id, source } }) + '\n' +
+  const body = (id, source, metadata = {}) => JSON.stringify({ type: 'session_meta', payload: { id, source, ...metadata } }) + '\n' +
     JSON.stringify({ type: 'event_msg', payload: { type: 'user_message', message: 'unique test words' } }) + '\n';
   await fsp.writeFile(files[0], body(ids[0], { subagent: { other: 'guardian' } }));
   await fsp.writeFile(files[1], body(ids[1], 'cli'));
   await fsp.writeFile(files[2], body(ids[2], { subagent: { thread_spawn: { parent_thread_id: ids[1], depth: 1 } } }));
   await fsp.writeFile(files[3], body(ids[3], 'exec'));
+  await fsp.writeFile(files[4], body(ids[4], 'cli', { attached_thread: true, forked_from_id: ids[1] }));
   const handlers = new Map(); let window;
   class BrowserWindow {
     constructor() { window = this; this.webContents = { mainFrame: { url: pathToFileURL(path.join(appRoot, 'index.html')).href }, setWindowOpenHandler() {}, on() {} }; }
