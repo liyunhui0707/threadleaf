@@ -10,7 +10,7 @@ function registerConversationServices(ipc, { sourceState, reader, scanSource, se
   let progress = { searched: 0, total: 0, failed: 0 };
   ipc.handle('codexConversation:search-progress', async () => ({ ok: true, searching, ...progress }), { allowWhileBusy: true });
   const fingerprint = c => JSON.stringify({ sourceId: c.sourceId, layout: c.layout, titleIndexState: c.titleIndexState,
-    diagnostics: c.diagnostics, entries: c.entries.map(({ sessionId, title, bytes, updatedAt, area }) => ({ sessionId, title, bytes, updatedAt, area })) });
+    diagnostics: c.diagnostics, entries: c.entries.map(({ sessionId, title, bytes, updatedAt, area, cwd, cwdUnavailable }) => ({ sessionId, title, bytes, updatedAt, area, cwd, cwdUnavailable })) });
   ipc.handle('codexConversation:sync', async () => {
     if (sourceState.getMode() === 'codex') {
       const source = reader.getSource(), snapshot = reader.getSnapshot?.();

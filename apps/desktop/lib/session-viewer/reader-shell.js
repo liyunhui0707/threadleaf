@@ -86,7 +86,8 @@ function createReaderShell({ document: doc, app, storage }) {
     byId('welcomeConnect').hidden = connected && count > 0;
     text('sourceSummary', folder ? 'Codex 文件夹' : library ? state.libraryPath ? 'Markdown 会话库' : '连接本地来源' : 'Codex 单文件');
     text('sourceSubtitle', folder ? `${count} 个未归档对话 · 自动更新` : library ? `${count} 个会话 · 本地只读` : '只读会话快照');
-    text('readerMeta', byId('readTitle').textContent ? state.cwd || '' : '你的对话，安静收藏');
+    const location = state.cwdUnavailable ? `上次记录（目录已失效）· ${state.cwd}` : state.cwd;
+    text('readerMeta', byId('readTitle').textContent ? location || '' : '你的对话，安静收藏');
     byId('readerMeta').title = state.cwd || '';
     byId('readerMeta').hidden = !!byId('readTitle').textContent && !state.cwd;
     text('searchScopeHint', library ? '搜索所选 Markdown 库的正文' : '搜索完整会话的提示词与最终回复；结果可能因读取限制而不完整。');
