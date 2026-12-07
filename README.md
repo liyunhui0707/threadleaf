@@ -2,7 +2,7 @@
 
 **给好对话，一个值得回来的地方。**
 
-在 Mac 上安静地回看 Codex 对话：找到自己的提示词和最终回复，搜索过去的答案，保留原始聊天文件。
+在 Mac 上回看 Codex 对话，按上海时间查看每条提示词与最终回复，也能搜索过去的答案。
 
 [产品网站](https://session-manager.outerepoch3.chatgpt.site) · [下载 Mac 版](https://github.com/liyunhui0707/threadleaf/releases/latest) · [使用指南](docs/user-guide.md) · [更新记录](CHANGELOG.md) · [English](docs/README.en.md)
 

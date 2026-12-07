@@ -4,7 +4,7 @@ A quiet, local reader for your Codex conversations on macOS.
 
 [Download](https://github.com/liyunhui0707/threadleaf/releases/latest) · [中文](../README.md)
 
-Read prompts and final replies, open at the latest message, search across conversations, keep favorites, and choose a comfortable text size and theme. Recognized side conversations, background tasks and archived conversations are hidden. Existing Codex and Claude Markdown export libraries are also supported; native Claude integration is not included.
+Read prompts and final replies with Shanghai timestamps, open at the latest message, search across conversations, keep favorites, and choose a comfortable text size and theme. Recognized side conversations, background tasks and archived conversations are hidden. Existing Codex and Claude Markdown export libraries are also supported; native Claude integration is not included.
 
 No app account, AI service, analytics, or chat upload is required. Browsing and searching leave source conversations unchanged. Explicit Markdown **Refresh imports** is a separate action that writes exported Markdown files.
 
