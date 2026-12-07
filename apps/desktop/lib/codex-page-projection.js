@@ -34,7 +34,8 @@ function createConversationProjection(options = {}) {
   function begin(kind) {
     if (!expectsValue()) invalid();
     if (stack.length >= 128) throw failure('JSON_LIMIT');
-    const path = childPath(stack.at(-1));
+    const candidate = childPath(stack.at(-1));
+    const path = candidate?.[0] === 'timestamp' ? null : candidate;
     stack.push({ kind, path, value: path ? (kind === 'array' ? [] : Object.create(null)) : undefined,
       state: kind === 'array' ? 'valueOrEnd' : 'keyOrEnd', key: null });
   }
@@ -49,7 +50,7 @@ function createConversationProjection(options = {}) {
     if (token.textDecoder) { token.textDecoder.write(text); return; }
     token.length += text.length;
     if (token.length > token.limit) {
-      if (token.key) { token.keep = false; token.parts = []; token.pending = ''; return; }
+      if (token.key || token.optionalTime) { token.keep = false; token.parts = []; token.pending = ''; return; }
       throw failure('JSON_LIMIT');
     }
     token.pending += text;
@@ -67,7 +68,8 @@ function createConversationProjection(options = {}) {
     const isImage = options.createImage && isImagePath(path);
     const isText = isImage || path && ['text', 'message', 'last_agent_message'].includes(path.at(-1));
     token = { kind: 'string', key, keep: key || !!path, isText, parts: [], pending: '', length: 0,
-      limit: 8192, escaped: false, unicode: 0 };
+      // Up to 64 timestamp characters, each possibly JSON-escaped, plus quotes.
+      optionalTime: path?.[0] === 'timestamp', limit: path?.[0] === 'timestamp' ? 64 * 6 + 2 : 8192, escaped: false, unicode: 0 };
     if (isText) {
       token.textSink = isImage ? options.createImage(stack) : options.createText?.(stack);
       token.textDecoder = createJsonStringDecoder(text => {

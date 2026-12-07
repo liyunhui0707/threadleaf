@@ -6,6 +6,7 @@ const limit = () => { throw Object.assign(new Error('JSON_LIMIT'), { code: 'JSON
 function project(value, options, stack = []) {
   const childPath = frame => projectedPath(frame, !!options.createImage);
   const p = childPath(stack.at(-1));
+  if (p?.[0] === 'timestamp') return typeof value === 'string' && value.length <= 64 ? value : undefined;
   if (value && typeof value === 'object') {
     if (stack.length >= 128) limit();
     const array = Array.isArray(value);

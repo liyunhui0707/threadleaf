@@ -4,7 +4,7 @@ function childPath(frame, images = false) {
   if (!frame) return [];
   const p = frame.path, key = frame.kind === 'array' ? '*' : frame.key;
   if (!p) return null;
-  if (!p.length && ['type', 'payload'].includes(key)) return [key];
+  if (!p.length && ['type', 'payload', 'timestamp'].includes(key)) return [key];
   if (p.length === 1 && p[0] === 'payload' && (payloadKeys.has(key) || images && ['images', 'local_images'].includes(key))) return [...p, key];
   const joined = p.join('.');
   if (joined === 'payload.content' && key === '*') return [...p, key];
