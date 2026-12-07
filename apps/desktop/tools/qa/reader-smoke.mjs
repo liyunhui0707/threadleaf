@@ -35,7 +35,7 @@ const entries = titles.map((title, n) => {
       + '| Feature | Purpose |\n| --- | --- |\n| Search | Find earlier words |'],
     ['user', '也请保留中文内容，让阅读体验自然。'],
     ['assistant', '当然。保留原始顺序，只展示用户提示词和助手回复。'],
-  ].map(([role, text]) => ({ type: 'response_item', payload: {
+  ].map(([role, text]) => ({ type: 'response_item', timestamp: '2026-12-07T02:17:14Z', payload: {
     type: 'message', role, phase: role === 'assistant' ? 'final_answer' : undefined, content: [{ type: role === 'user' ? 'input_text' : 'output_text', text }],
   } }));
   const content = messages.map(item => JSON.stringify(item)).join('\n') + '\n';
@@ -147,7 +147,7 @@ child.on('close', (code, signal) => {
   let remaining = false;
   try { process.kill(-child.pid, 0); remaining = true; } catch {}
   const passed = code === 0 && signal === null && !failure && !watchdog && !remaining && unchanged
-    && result?.packaged === true && result.errors?.length === 0 && result.checks?.length === ((longMode ? 234 : 220) + (resources ? 7 : 0) + (soak ? 4 : 0));
+    && result?.packaged === true && result.errors?.length === 0 && result.checks?.length === ((longMode ? 237 : 223) + (resources ? 7 : 0) + (soak ? 4 : 0));
   const report = { passed, code, signal, failure, watchdog, remaining, unchanged,
     durationMs: Date.now() - started, node: process.version, platform: process.platform, arch: process.arch,
     asarSha256: hash(asar), bootstrapSha256: hash(bootstrap), result };

@@ -74,6 +74,7 @@ async function readConversation(data) {
         totalMatches++;
       }
       if (message.role === 'user' && part.start === 0 && body.images?.length) part.message.images = body.images;
+      if (message.timestamp) part.message.timestamp = message.timestamp;
       messages.push(part.message); textBytes += part.bytes;
     }
     count++;

@@ -217,3 +217,21 @@ test('escape-heavy text above eight physical MiB survives the bounded worker', a
   assert.equal(result.conversation.diagnostics.oversizedMessages, 0);
   assert.ok(result.conversation.messages.at(-1).text.endsWith('TAIL-ESCAPED'));
 });
+
+for (const compressed of [false, true]) test(`message times survive mirrors, checkpoints and streaming (compressed=${compressed})`, async t => {
+  const { reader, source, filePath } = await setup(t, compressed);
+  const row = (type, payload, timestamp) => JSON.stringify({ type, payload, timestamp }) + '\n';
+  const userTime = '2026-12-07T02:17:14.345Z', answerTime = '2026-12-07T02:18:05.123Z';
+  const later = '2026-12-07T02:20:00.000Z';
+  const prompt = row('event_msg', { type: 'user_message', message: 'Synthetic prompt' }, userTime);
+  const mirror = row('response_item', { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'Synthetic prompt' }] }, later);
+  const final = 'Synthetic reply '.repeat(3000);
+  const answer = row('response_item', { type: 'message', role: 'assistant', phase: 'final_answer', content: [{ type: 'output_text', text: final }] }, answerTime);
+  const done = row('event_msg', { type: 'task_complete', last_agent_message: final }, later);
+  const initial = prompt + mirror + answer;
+  await fs.writeFile(filePath, compressed ? zstdCompressSync(initial + done) : initial);
+  await reader.open(source);
+  if (!compressed) await fs.appendFile(filePath, done);
+  const page = await reader.open(source);
+  assert.deepEqual(page.conversation.messages.map(m => m.timestamp), [userTime, answerTime]);
+});

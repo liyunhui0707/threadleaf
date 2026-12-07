@@ -5,6 +5,11 @@
 const { renderMessageBody } = typeof require !== 'undefined'
   ? require('./read-renderer') : window.SessionViewer;
 
+const shanghaiTime = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Shanghai', hourCycle: 'h23', numberingSystem: 'latn',
+  year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+});
+
 function renderStructuredConversation(conversation, opts) {
   const invalid = () => new TypeError('structured-conversation: invalid messages');
   if (!conversation || Array.isArray(conversation) || !Array.isArray(conversation.messages)) {
@@ -20,11 +25,18 @@ function renderStructuredConversation(conversation, opts) {
   const fragment = doc.createDocumentFragment();
   const { describeMessage, renderPresentation } = typeof require !== 'undefined'
     ? require('./conversation-presentation') : window.SessionViewer;
-  for (const [index, { role, text, continuation, imageCount }] of conversation.messages.entries()) {
+  for (const [index, { role, text, continuation, imageCount, timestamp }] of conversation.messages.entries()) {
     const section = doc.createElement('section');
     section.setAttribute('class', `read-section ${role}-turn`);
     const heading = doc.createElement('h2');
     heading.appendChild(doc.createTextNode(role === 'user' ? '你' : '助手'));
+    if (typeof timestamp === 'string' && Number.isFinite(Date.parse(timestamp))) {
+      const time = doc.createElement('time');
+      time.setAttribute('datetime', timestamp);
+      time.setAttribute('data-search-ignore', 'true');
+      time.appendChild(doc.createTextNode(shanghaiTime.format(new Date(timestamp))));
+      heading.appendChild(time);
+    }
     section.appendChild(heading);
     const isPart = continuation && Number.isInteger(continuation.number) && Number.isInteger(continuation.total) &&
       continuation.number > 0 && continuation.number <= continuation.total && continuation.total <= 100000;

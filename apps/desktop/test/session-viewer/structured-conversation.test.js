@@ -168,3 +168,20 @@ test('a code-line continuation starting with backticks does not close the origin
   const code = root.children[0].children.find(node => node.tag === 'pre').children[0];
   assert.equal(flattenText(code), '```\nstill literal');
 });
+
+test('Shanghai timestamps sit beside each role, including midnight, and stay out of body search', () => {
+  const input = conversation('One', 'Two', 'No clock', 'Malformed');
+  input.messages[0].timestamp = '2026-12-07T02:17:14.345Z';
+  input.messages[1].timestamp = '2026-12-07T16:00:03.000Z';
+  input.messages[3].timestamp = 'invalid';
+  const headings = render(input).children.map(section => section.children[0]);
+  for (const [i, expected] of ['2026-12-07 10:17:14', '2026-12-08 00:00:03'].entries()) {
+    const time = headings[i].children[1];
+    assert.equal(time?.tag, 'time');
+    assert.equal(time.attrs.datetime, input.messages[i].timestamp);
+    assert.equal(flattenText(time), expected);
+    assert.ok(!extract(input).includes(expected));
+  }
+  assert.equal(flattenText(headings[2]), '你');
+  assert.equal(flattenText(headings[3]), '助手');
+});

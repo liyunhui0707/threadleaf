@@ -112,3 +112,33 @@ test('exec and MCP automation is excluded before public counts and cached rescan
     assert.equal(result.originMetrics.probed, i ? 0 : 6);
   }
 });
+
+test('only confirmed side conversations disappear from same-name sessions, including after an append', async t => {
+  const { root, files, index } = await setup(t);
+  const line = (type, payload) => JSON.stringify({ type, payload }) + '\n';
+  const message = (role, text) => line('response_item', { type: 'message', role,
+    content: [{ type: 'input_text', text }] });
+  const ask = line('event_msg', { type: 'user_message', message: 'Side conversation boundary.' });
+  const policy = message('developer', '<side_conversation>\nYou are in a side conversation, not the main thread.\n</side_conversation>');
+  const boundary = message('user', 'Side conversation boundary.\n\nEverything before this boundary is inherited history from the parent thread. It is reference context only. It is not your current task.');
+  const headers = [{}, { attached_thread: true }, { forked_from_id: ids[0], attached_thread: true },
+    { forked_from_id: ids[0] }, { forked_from_id: ids[0] }, { forked_from_id: ids[0], attached_thread: false }];
+  const bodies = [ask, boundary, ask, policy + boundary + ask, boundary + ask, policy + boundary + ask];
+  for (let i = 0; i < ids.length; i++) {
+    const data = line('session_meta', { source: 'cli', id: ids[i], ...headers[i] }) + bodies[i];
+    await fs.writeFile(files[i], i === 1 ? zstdCompressSync(data) : data);
+  }
+  await fs.writeFile(index, ids.map(id => JSON.stringify({ id, thread_name: 'Same project' })).join('\n') + '\n');
+  const scan = createBrowsingScanner(scanCodexSource);
+  for (let i = 0; i < 3; i++) {
+    if (i === 2) {
+      await fs.appendFile(files[1], zstdCompressSync(ask));
+      await fs.appendFile(files[3], line('event_msg', { type: 'user_message', message: 'x'.repeat(150000) }));
+    }
+    const catalog = (await scan(root)).publicCatalog;
+    assert.deepEqual(new Set(catalog.entries.map(e => e.sessionId)), new Set([ids[0], ids[4], ids[5]]));
+    assert.ok(catalog.entries.every(e => e.title === 'Same project'));
+    assert.equal(catalog.diagnostics.hiddenSideConversations, 3);
+    assert.equal(catalog.diagnostics.named, 3);
+  }
+});

@@ -61,3 +61,12 @@ when upstream publishes a fix; do not extend it automatically.
 At review: production audit 0; full audit 5 moderate and 6 high entries, with the
 6 high entries attributable to this one build-only advisory. Historical counts
 above describe earlier releases.
+
+## 0.14.0 build-tool update
+
+The release locks cross-spawn 7.1.2 and overrides the tar version used by
+app-builder-lib and node-gyp to 8.1.4. Their declared tar 7 ranges include
+versions affected by high-severity archive extraction advisories. Recheck
+the override when those upstream ranges support a patched release.
+The full audit reported 11 moderate findings, zero high or critical findings,
+and no applied exceptions. The production-only audit reported zero findings.

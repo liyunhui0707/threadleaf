@@ -125,6 +125,7 @@ function createCodexFolderView(options) {
     if (current.layout === 'active-only') elements.folderDiagnostics.textContent += ' 如需读取保存的名称，请选择包含 sessions 和 session_index.jsonl 的上级 Codex 文件夹。';
     if (d.hiddenReviews) elements.folderDiagnostics.textContent += ` 已根据来源信息隐藏 ${d.hiddenReviews} 个后台审核。可通过单文件入口查看，源文件未删除。`;
     if (d.hiddenBackground) elements.folderDiagnostics.textContent += ` 已根据来源信息隐藏 ${d.hiddenBackground} 个子代理或后台会话。可通过单文件入口查看，源文件未删除。`;
+    if (d.hiddenSideConversations) elements.folderDiagnostics.textContent += ` 已隐藏 ${d.hiddenSideConversations} 个旁支会话，可通过单文件入口查看。`;
     if (d.hiddenAutomation) elements.folderDiagnostics.textContent += ` 已隐藏 ${d.hiddenAutomation} 个非交互记录（exec / mcp）。可通过单文件入口查看，源文件未删除。`;
     if (d.hiddenEmpty) elements.folderDiagnostics.textContent += ` 已隐藏 ${d.hiddenEmpty} 个仅初始化、没有对话的记录；新增消息后会自动重新显示。`;
     if (d.originUnknown) elements.folderDiagnostics.textContent += ` ${d.originUnknown} 项来源尚未确认，仍保留显示。`;
@@ -141,6 +142,7 @@ function createCodexFolderView(options) {
             : '此文件夹没有名称索引，没有名称的会话显示 ID。';
       notice.textContent = titleStatus + (d.hiddenReviews ? ` 已隐藏 ${d.hiddenReviews} 个后台审核。` : '') +
         (d.hiddenBackground ? ` 已隐藏 ${d.hiddenBackground} 个子代理或后台会话。` : '') +
+        (d.hiddenSideConversations ? ` 已隐藏 ${d.hiddenSideConversations} 个旁支会话。` : '') +
         (d.hiddenAutomation ? ` 已隐藏 ${d.hiddenAutomation} 个非交互记录。` : '') +
         (d.skipped ? ` 已排除 ${d.skipped} 项，详见技术诊断。` : '');
       notice.hidden = false;

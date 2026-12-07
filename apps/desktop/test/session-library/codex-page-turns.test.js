@@ -55,3 +55,19 @@ test('completion followed by its final response mirror produces one answer', () 
     response('assistant', 'Answer', 'final_answer')]);
   assert.deepEqual(result.messages.map(m => m.text), ['Q', 'Answer', 'Q', 'Answer']);
 });
+
+test('legacy and completion-only replies use their own time and never inherit a previous turn time', () => {
+  const at = (record, timestamp) => ({ ...record, timestamp });
+  const result = read([
+    at(response('user', 'Prompt'), '2026-12-07T10:17:14+08:00'),
+    event('user_message', { message: 'Prompt' }),
+    at(response('assistant', 'Legacy reply'), '2026-12-07T02:18:00Z'),
+    event('turn_complete'),
+    at(event('user_message', { message: 'Invalid date' }), '2026-02-30T00:00:00Z'),
+    at(event('task_complete', { last_agent_message: 'Completion only' }), '2026-12-07T02:19:00Z'),
+    event('user_message', { message: 'Undated' }),
+  ]);
+  assert.deepEqual(result.messages.map(m => m.timestamp), [
+    '2026-12-07T02:17:14.000Z', '2026-12-07T02:18:00.000Z', undefined, '2026-12-07T02:19:00.000Z', undefined,
+  ]);
+});

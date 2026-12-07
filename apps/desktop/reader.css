@@ -91,6 +91,7 @@ kbd { font: 10px -apple-system, sans-serif; color: var(--muted); margin-left: au
 .read-section + .read-section { margin-top: 12px; }
 .read-section.user-turn { padding: 22px 25px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
 .read-section > h2:first-child { display: flex; align-items: center; gap: 9px; margin: 0 0 17px; font: 600 11px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .8px; color: var(--muted); text-transform: uppercase; }
+.read-section > h2:first-child time { font-size: inherit; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: normal; white-space: nowrap; }
 .read-section > h2:first-child::before { content: 'A'; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-size: 10px; }
 .user-turn > h2:first-child::before { content: 'Y'; background: var(--sidebar); color: var(--muted); }
 .read-view p { margin: 0 0 1em; }

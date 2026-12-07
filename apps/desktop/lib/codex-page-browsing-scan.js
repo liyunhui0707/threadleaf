@@ -29,7 +29,7 @@ function createBrowsingScanner(scanMetadata, { workerPath = path.join(__dirname,
         if (signal?.aborted) return reject(failure('SCAN_CANCELLED'));
         if (error) return reject(error);
         if (code || !Array.isArray(result) || result.length !== entries.length || result.some(r =>
-          !r || !['review', 'background', 'automation', 'user', 'unknown', 'empty'].includes(r.origin) || (r.snapshot &&
+          !r || !['review', 'background', 'automation', 'side', 'user', 'unknown', 'empty'].includes(r.origin) || (r.snapshot &&
             !['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs'].every(k => Number.isFinite(r.snapshot[k]))))) {
           return reject(failure('ORIGIN_FAILED'));
         }
@@ -45,7 +45,7 @@ function createBrowsingScanner(scanMetadata, { workerPath = path.join(__dirname,
     const results = await classify(catalog, options.signal);
     if (options.signal?.aborted) throw failure('SCAN_CANCELLED');
     const nextCache = new Map(), visible = [];
-    let hidden = 0, background = 0, automation = 0, empty = 0, unknown = 0, probed = 0;
+    let hidden = 0, background = 0, side = 0, automation = 0, empty = 0, unknown = 0, probed = 0;
     catalog.entries.forEach((entry, i) => {
       const result = results[i];
       if (!result.cached) probed++;
@@ -53,6 +53,7 @@ function createBrowsingScanner(scanMetadata, { workerPath = path.join(__dirname,
       if (result.origin === 'review') hidden++;
       else if (result.origin === 'background') background++;
       else if (result.origin === 'automation') automation++;
+      else if (result.origin === 'side') side++;
       else if (result.origin === 'empty') empty++;
       else { entry.cwd = result.cwd || ''; visible.push(entry); if (result.origin === 'unknown') unknown++; }
     });
@@ -62,6 +63,7 @@ function createBrowsingScanner(scanMetadata, { workerPath = path.join(__dirname,
     catalog.diagnostics.hiddenBackground = background;
     catalog.diagnostics.hiddenAutomation = automation;
     catalog.diagnostics.originUnknown = unknown;
+    catalog.diagnostics.hiddenSideConversations = side;
     catalog.diagnostics.hiddenEmpty = empty;
     catalog.diagnostics.named = visible.filter(e => e.hasTitle).length;
     catalog.originMetrics = { probed, cached: results.length - probed };
