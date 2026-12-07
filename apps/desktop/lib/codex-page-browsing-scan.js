@@ -2,6 +2,7 @@
 const { Worker } = require('node:worker_threads');
 const path = require('node:path');
 const { toPublicCatalog } = require('./codex-source-catalog');
+const { applyProjectPaths } = require('./codex-page-project-paths');
 const failure = code => Object.assign(new Error(code), { code });
 const MAX_ENTRIES = 50000; // Same bound as the native metadata catalog.
 
@@ -57,8 +58,10 @@ function createBrowsingScanner(scanMetadata, { workerPath = path.join(__dirname,
       else if (result.origin === 'empty') empty++;
       else { entry.cwd = result.cwd || ''; visible.push(entry); if (result.origin === 'unknown') unknown++; }
     });
-    cacheRoot = catalog.canonicalRoot; cache = nextCache;
     catalog.entries = visible;
+    await applyProjectPaths(catalog, options.signal);
+    if (options.signal?.aborted) throw failure('SCAN_CANCELLED');
+    cacheRoot = catalog.canonicalRoot; cache = nextCache;
     catalog.diagnostics.hiddenReviews = hidden;
     catalog.diagnostics.hiddenBackground = background;
     catalog.diagnostics.hiddenAutomation = automation;

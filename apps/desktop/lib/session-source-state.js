@@ -27,8 +27,8 @@ function createSessionSourceState(isTrustedSender) {
       titleIndexState: folder.titleIndexState,
       sourceId: folder.sourceId,
       generation: folder.generation,
-      entries: folder.entries.map(({ entryId, sessionId, title, updatedAt, bytes, area, cwd }) =>
-        ({ entryId, sessionId, title, updatedAt, bytes, area, cwd })),
+      entries: folder.entries.map(({ entryId, sessionId, title, updatedAt, bytes, area, cwd, cwdUnavailable }) =>
+        ({ entryId, sessionId, title, updatedAt, bytes, area, cwd, cwdUnavailable })),
       diagnostics: { ...folder.diagnostics },
       selectedEntryId: selectedFolderEntryId,
     };

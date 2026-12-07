@@ -20,7 +20,8 @@ function safeTitle(value) {
 
 function publicEntry(entry) {
   return { entryId: entry.entryId, sessionId: entry.sessionId, title: entry.title,
-    updatedAt: entry.updatedAt, bytes: entry.bytes, area: entry.area, ...(entry.cwd ? { cwd: entry.cwd } : {}) };
+    updatedAt: entry.updatedAt, bytes: entry.bytes, area: entry.area, ...(entry.cwd ? { cwd: entry.cwd } : {}),
+    ...(entry.cwdUnavailable ? { cwdUnavailable: true } : {}) };
 }
 
 function toPublicCatalog(catalog) {

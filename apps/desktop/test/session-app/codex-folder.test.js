@@ -103,3 +103,15 @@ test('new-window bootstrap explains a removed target without opening another ses
   assert.equal(h.calls.folderLoads, 0);
   assert.match(h.elements.status.textContent, /此会话已移除/);
 });
+
+test('an open header follows the selected conversation when only its indexed directory changes', async () => {
+  const h = harness();
+  h.catalog.entries[0].cwd = '/work/previous';
+  await h.app.chooseCodexFolder();
+  await h.app.openCodexCatalogEntry(ENTRY_ID);
+  assert.equal(h.app.getState().cwd, '/work/previous');
+  h.app.syncCodexChanges({ catalog: { ...h.catalog, generation: 2,
+    entries: [{ ...h.catalog.entries[0], cwd: '/renamed/项目' }] } });
+  assert.equal(h.app.getState().cwd, '/renamed/项目');
+  assert.equal(h.calls.folderLoads, 1);
+});

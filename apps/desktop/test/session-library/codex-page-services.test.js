@@ -90,3 +90,12 @@ test('search pagination crosses sessions without losing hits and invalidates old
   const third=await call('search','needle','all');changed=true;
   assert.equal((await call('search-more',third.nextToken)).reason,'stale-result');
 });
+
+test('sync detects a directory move without a rollout change', async () => {
+  const h = harness();
+  h.set(h.entries.map(entry => ({ ...entry, cwd: '/synthetic/new-directory' })));
+  const result = await h.call('codexConversation:sync');
+  assert.equal(result.changed, true);
+  assert.equal(result.bodyChanged, false);
+  assert.equal(h.bound.cwd, '/synthetic/new-directory');
+});

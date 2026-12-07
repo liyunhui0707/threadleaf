@@ -547,7 +547,12 @@ function createSessionApp(options) {
       const found = inFileSearch.searchAndReveal(result.query, section);
       if (!found && section) { directView.revealMatch(section); section.scrollIntoView({ block: 'center' }); }
     },
-    getState: () => ({ sourceMode, cwd: directView.getCwd(), readerId: directView.getReaderId(), sessions: sessions.slice(), selectedId, libraryPath, folder: folderView.getState() }),
+    getState() {
+      const folder = folderView.getState();
+      const entry = sourceMode === 'folder' && folder.entries?.find(e => e.entryId === folder.selectedEntryId);
+      return { sourceMode, cwd: entry?.cwd ?? directView.getCwd(), cwdUnavailable: entry?.cwdUnavailable,
+        readerId: directView.getReaderId(), sessions: sessions.slice(), selectedId, libraryPath, folder };
+    },
   };
 }
 
